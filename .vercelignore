@@ -1,0 +1,5 @@
+node_modules
+.next
+media-originals
+public/media/video
+*.cjs

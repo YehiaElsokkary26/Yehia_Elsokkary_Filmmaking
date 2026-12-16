@@ -1,26 +1,196 @@
 @import "tailwindcss";
 
+/* ── A2 "Projection room" tokens ─────────────────────────── */
+@theme {
+  --color-ink: #000000;
+  --color-bone: #f2eadd;
+  --color-burn: #ff5b14;
+  --color-dim: rgb(242 234 221 / 0.65);
+  --color-line: rgb(242 234 221 / 0.18);
+  --color-sheet: #0e0d0c;
+
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-bodoni), "Bodoni 72", Didot, serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+a:hover {
+  color: var(--color-burn);
+}
+
+::selection {
+  background: var(--color-burn);
+  color: #000;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-burn);
+  outline-offset: 3px;
+}
+
+/* Big serif display type */
+.display {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.82;
+}
+.display-i {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-burn);
+}
+
+/* ── Film texture ─────────────────────────────────────────
+   Deliberately cheap: a small tiled image and plain gradients, moved only with
+   transform/opacity. No live SVG noise and no blend modes over video. */
+.grain {
+  position: absolute;
+  inset: -64px;
+  pointer-events: none;
+  background: url(/grain.png);
+  opacity: 0.07;
+  animation: grain 0.9s steps(4) infinite;
+  will-change: transform;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-40px, 28px); }
+  50% { transform: translate(30px, -44px); }
+  75% { transform: translate(-52px, -20px); }
+  100% { transform: translate(0, 0); }
+}
+
+.leak {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 30% 40%, rgb(255 91 20 / 0.22), transparent 70%),
+    radial-gradient(30% 40% at 80% 70%, rgb(255 170 60 / 0.12), transparent 70%);
+  animation: leak 14s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes leak {
+  0% { transform: translate(-8%, -4%); opacity: 0.6; }
+  100% { transform: translate(10%, 6%); opacity: 1; }
+}
+
+.push { animation: push 22s ease-out infinite alternate; }
+@keyframes push {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+
+/* Title rise on load */
+.rise {
+  display: inline-block;
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rise-2 { animation-delay: 0.1s; }
+@keyframes rise {
+  from { transform: translateY(30%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ── Marquees and the credits roll ──────────────────────── */
+.track {
+  display: flex;
+  width: max-content;
+  animation: roll 40s linear infinite;
+}
+.track-rev { animation-direction: reverse; animation-duration: 55s; }
+@keyframes roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.roll { animation: credits 38s linear infinite; }
+.roll:hover, .roll:focus-within { animation-play-state: paused; }
+@keyframes credits {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+.fade-mask {
+  -webkit-mask: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+/* ── Sound toggle bars ──────────────────────────────────── */
+.bars i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  background: #000;
+  border-radius: 2px;
+}
+.bars-on i { animation: eq 0.9s ease-in-out infinite alternate; }
+.bars-on i:nth-child(2) { animation-delay: 0.2s; }
+.bars-on i:nth-child(3) { animation-delay: 0.45s; }
+.bars-on i:nth-child(4) { animation-delay: 0.1s; }
+@keyframes eq {
+  from { height: 3px; }
+  to { height: 14px; }
+}
+
+/* ── Page wipe between routes ───────────────────────────── */
+.wipe {
+  transform-origin: right center;
+  animation: wipe 0.7s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.wipe-t { animation: wipe-t 0.7s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+@keyframes wipe {
+  0%, 35% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes wipe-t {
+  0% { opacity: 0; transform: translateY(20px); }
+  20%, 35% { opacity: 1; transform: none; }
+  60%, 100% { opacity: 0; }
+}
+
+/* Mobile menu opens as an orange circle from the Menu button */
+.menu-open { animation: menu-open 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes menu-open {
+  from { clip-path: circle(0% at 92% 3%); }
+  to { clip-path: circle(150% at 92% 3%); }
+}
+
+/* Lightbox image */
+.zoom-in { animation: zoom-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes zoom-in {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Custom cursor replaces the pointer only for mice, and only when motion is welcome */
+.cursor-dot { display: none; }
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-cursor, html.has-cursor * { cursor: none !important; }
+  html.has-cursor .cursor-dot { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain, .leak, .push, .rise, .track, .roll, .bars-on i, .menu-open, .zoom-in {
+    animation: none !important;
+  }
+  .wipe { display: none; }
 }
