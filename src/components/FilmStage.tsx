@@ -8,7 +8,7 @@ type Film = { id: string; title?: string; vertical?: boolean; src: string; poste
 
 /**
  * Full-screen film hero. Shows a slowly pushing poster with the title and a pulsing orange play button;
- * pressing play swaps it for the real player in the same frame. Multi-part projects get episode buttons.
+ * clicking anywhere on the frame swaps it for the real player in the same frame. Multi-part projects get episode buttons.
  */
 export default function FilmStage({
   title,
@@ -44,7 +44,7 @@ export default function FilmStage({
           poster={film.poster}
           controls={playing}
           playsInline
-          preload="metadata"
+          preload="auto"
           tabIndex={playing ? 0 : -1}
           className="absolute inset-0 h-full w-full bg-black object-contain"
         />
@@ -60,6 +60,8 @@ export default function FilmStage({
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black" />
             <Texture />
+            {/* The whole frame starts the film, not just the round button. */}
+            <div aria-hidden="true" onClick={start} data-cursor="Play" className="absolute inset-0 z-[5] cursor-pointer" />
             <button
               type="button"
               onClick={start}
@@ -70,7 +72,7 @@ export default function FilmStage({
               <span aria-hidden="true" className="absolute -inset-2.5 animate-ping rounded-full border-2 border-burn opacity-60 motion-reduce:hidden" />
               <svg width="34" height="34" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5l7.5 4.5L3 10.5z" fill="currentColor" /></svg>
             </button>
-            <div className="absolute inset-x-4 bottom-8 z-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-6 sm:inset-x-10 sm:bottom-9">
+            <div onClick={start} className="absolute inset-x-4 bottom-8 z-10 flex cursor-pointer flex-wrap items-end justify-between gap-x-12 gap-y-6 sm:inset-x-10 sm:bottom-9">
               <div>
                 {badge && <p className="mb-3.5 inline-block rounded-full border border-burn px-3.5 py-1.5 font-semibold text-burn">{badge}</p>}
                 <h1
